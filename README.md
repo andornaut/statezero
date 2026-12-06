@@ -32,7 +32,7 @@ Statezero supports ES modules, CommonJS on Node.js 24.22.2 or later, and a brows
 
 ### ES6 Module (Recommended)
 
-The default ESM import is tree-shakeable. Dependencies (lodash, deep-diff, simple-deep-freeze) are external, so modern bundlers will tree-shake everything automatically.
+The default ESM import is tree-shakeable. Dependencies (lodash-es and simple-deep-freeze) are external, so modern bundlers will tree-shake everything automatically.
 
 ```javascript
 import { action, subscribe } from "statezero";
@@ -279,9 +279,12 @@ startLogging();
 stopLogging();
 ```
 
-`startLogging(selector, logger)` accepts two optional arguments. `selector` can be used to select the state changes that
-are logged; if not specified then all changes are logged. `logger` can be used to override the default log function of
+Omit the `selector` argument to `startLogging` to log all changes. A custom `logger` replaces
 [`console.table`](https://developer.mozilla.org/en-US/docs/Web/API/console/table_static).
+It receives an object of changed rows and the column names `["changeType", "from", "to"]`.
+
+Row keys use comma-separated paths, including array indices. A scalar result uses the string selector as its row key,
+or `value` for a computed selector.
 
 ## Developing
 

@@ -47,7 +47,6 @@
   "homepage": "https://github.com/andornaut/statezero#readme",
   "bugs": "https://github.com/andornaut/statezero/issues",
   "dependencies": {
-    "deep-diff": "^1.0.2",
     "lodash-es": "^4.18.1",
     "simple-deep-freeze": "^0.0.2"
   },
