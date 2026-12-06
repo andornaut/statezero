@@ -11,11 +11,6 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      recover_v0_9_3:
-        description: Publish the checked tarball from the v0.9.3 tag run
-        type: boolean
-        default: false
 
 # Write access is granted per job rather than here: `contents` to the job that
 # creates releases, `id-token` to the job that publishes to the registry.
@@ -183,10 +178,7 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: >-
-      ${{ !cancelled() &&
-      ((needs.release.result == 'success' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.recover_v0_9_3)) }}
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     # id-token is the whole credential: the step below exchanges this job's OIDC
     # claim for a short-lived npm token, so nothing long-lived is stored as a
     # secret. The trusted publisher registered on npmjs.com names this
@@ -194,7 +186,6 @@ jobs:
     # until it is renamed there too.
     permissions:
       contents: read
-      actions: read
       id-token: write
 
     steps:
@@ -216,22 +207,10 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Download verified npm package
-        if: github.event_name == 'push'
         uses: actions/download-artifact@v8.0.2
         with:
           name: npm-package
           path: npm-package
-
-      # CLEANUP (added 2026-12-05): Remove the recovery input and step once
-      # npm carries 0.9.3. The original tag's Build and release jobs passed.
-      - name: Recover verified v0.9.3 tarball
-        if: inputs.recover_v0_9_3
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: npm-package
-          path: npm-package
-          run-id: 47597413452
-          github-token: ${{ github.token }}
 
       # Trusted publishing attests provenance automatically.
       - name: Publish to npm
