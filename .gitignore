@@ -1,5 +1,7 @@
+!dist/
 dist/*
 !dist/*.d.ts
+!dist/statezero.cjs
 node_modules/
 
 # AI agent instructions, local only. Named here as well as in the global

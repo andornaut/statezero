@@ -32,7 +32,5 @@ fi
 stock_finish
 if [[ ${action} == build ]]; then
     mkdir -p dist
-    cp -R "${output_directory}/dist/statezero.esm.js" dist/
-    mkdir -p dist
-    cp -R "${output_directory}/dist/statezero.js" dist/
+    cp "${output_directory}/dist/statezero.esm.js" "${output_directory}/dist/statezero.js" dist/
 fi

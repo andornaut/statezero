@@ -22,7 +22,7 @@ export const clone = (obj) => {
 
   const customizer = (value) => {
     if (
-      value instanceof Element ||
+      (typeof Element !== "undefined" && value instanceof Element) ||
       typeof value === "function" ||
       isImmutable(value)
     ) {

@@ -18,7 +18,7 @@
     "store"
   ],
   "license": "MIT",
-  "main": "dist/statezero.js",
+  "main": "dist/statezero.cjs",
   "module": "dist/statezero.esm.js",
   "browser": "./dist/statezero.js",
   "types": "dist/index.d.ts",
@@ -26,7 +26,7 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/statezero.esm.js",
-      "require": "./dist/statezero.js"
+      "require": "./dist/statezero.cjs"
     },
     "./src": {
       "import": "./src/index.js"
@@ -77,9 +77,10 @@
     "format": "prettier --write . && eslint --fix .",
     "lint": "prettier --check . && eslint --max-warnings 0 . && markdownlint-cli2",
     "prepare": "husky",
-    "prepublishOnly": "npm run test && npm run build:production",
+    "prepublishOnly": "npm run test && npm run build:production && npm run test:package",
     "size": "size-limit",
     "test": "jest",
+    "test:package": "node tests/package.mjs",
     "test:watch": "jest --watch"
   },
   "//": "WORKAROUND: https://github.com/advisories/GHSA-g3hv-75wg-m249. Remove when upstream dependency ranges require patched minimatch versions.",

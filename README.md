@@ -19,7 +19,7 @@ Install from [npm](https://www.npmjs.com/package/statezero).
 npm install statezero --save
 ```
 
-Statezero is packaged as both ESM and UMD bundles, so it can be loaded in various environments:
+Statezero supports ES modules, CommonJS on Node.js 24.22.2 or later, and a browser-global script.
 
 ### Browser Global
 
@@ -56,6 +56,8 @@ This gives your bundler complete control over transpilation and tree-shaking.
 ```javascript
 const { action, subscribe } = require("statezero");
 ```
+
+Node.js imports and requires share the same state graph.
 
 ## Usage
 

@@ -23,7 +23,12 @@ test)
 build)
     npm run build
     npm run build:production
-    exec npm run size
+    npm run size
+    if [ -d /outputs ]; then
+        npm run test:package -- /outputs
+    else
+        npm run test:package
+    fi
     ;;
 esac
 )
@@ -34,8 +39,6 @@ else
 fi
 if [ "$action" = build ] && [ -d /outputs ]; then
     mkdir -p /outputs/dist
-    cp -R dist/statezero.esm.js /outputs/dist/
-    mkdir -p /outputs/dist
-    cp -R dist/statezero.js /outputs/dist/
+    cp dist/statezero.esm.js dist/statezero.js /outputs/dist/
     find /outputs -mindepth 1 -type d -exec chmod a+rwx {} +
 fi

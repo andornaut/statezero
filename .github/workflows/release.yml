@@ -105,34 +105,23 @@ jobs:
           unset STOCK_OUTPUT_DIR
           stock_image node_image "node:$(sed 's/^v//' .nvmrc)"
           output_directory=$(mktemp -d "${scratch}/build-output.XXXXXXXX")
-          STOCK_OUTPUT_DIR=${output_directory} STOCK_NETWORK=bridge stock_run "${node_image}" -- sh -ec '
-            node --version >&2
-            npm --version >&2
-            mkdir -p /scratch/node
-            cp package.json package-lock.json /scratch/node/
-            npm ci --prefix /scratch/node --maxsockets=1 --ignore-scripts --no-audit --no-fund >&2
-            cp -R /scratch/node/node_modules node_modules
-            export PATH="/work/node_modules/.bin:${PATH}"
-            export HUSKY=0
-            npm run build
-            npm run build:production
-            npm run size
-            mkdir -p /outputs/dist
-            cp -R dist/statezero.esm.js /outputs/dist/
-            mkdir -p /outputs/dist
-            cp -R dist/statezero.js /outputs/dist/
-            find -P /outputs -mindepth 1 -type d -exec chmod a+rwX {} +
-          '
+          STOCK_OUTPUT_DIR=${output_directory} STOCK_NETWORK=bridge stock_run "${node_image}" -- sh tests/container/node build
           stock_finish
-          mkdir -p dist
-          cp -R "${output_directory}/dist/statezero.esm.js" dist/
-          mkdir -p dist
-          cp -R "${output_directory}/dist/statezero.js" dist/
+          mkdir -p dist "${RUNNER_TEMP}/npm-package"
+          cp "${output_directory}/dist/statezero.esm.js" "${output_directory}/dist/statezero.js" dist/
+          cp "${output_directory}"/*.tgz "${RUNNER_TEMP}/npm-package/"
       - name: Upload build artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: dist
           path: dist/
+
+      - name: Upload verified npm package
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/*.tgz
+          if-no-files-found: error
 
   release:
     needs: [build, test, attributions]
@@ -207,63 +196,22 @@ jobs:
           # in .git/config for a later step to read.
           persist-credentials: false
 
-      - name: Set up Docker
-        uses: docker/setup-docker-action@v5.7.0
-        with:
-          version: v29.9.3
-
       - name: Set up Node.js
         uses: actions/setup-node@v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
           # Named rather than left to npm's default, which is this same
           # registry: the .npmrc written here is what a later change to a scope
           # or a mirror would have to go through, so the target the OIDC claim
           # is presented to is stated where it can be seen.
           registry-url: https://registry.npmjs.org
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Download verified npm package
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: npm-package
+          path: npm-package
 
-      # Verify and rebuild in the project image, then package those outputs
-      # with the host registry authentication.
-      #
-      # No `--provenance`: publishing through a trusted publisher attests
-      # provenance on its own, and passing the flag as well would say nothing
-      # extra.
-      - name: Verify package
-        shell: bash
-        run: |
-          set -euo pipefail
-          source tests/container/stock
-          stock_begin "$PWD"
-          unset STOCK_OUTPUT_DIR
-          stock_image node_image "node:$(sed 's/^v//' .nvmrc)"
-          output_directory=$(mktemp -d "${scratch}/build-output.XXXXXXXX")
-          STOCK_OUTPUT_DIR=${output_directory} STOCK_NETWORK=bridge stock_run "${node_image}" -- sh -ec '
-            node --version >&2
-            npm --version >&2
-            mkdir -p /scratch/node
-            cp package.json package-lock.json /scratch/node/
-            npm ci --prefix /scratch/node --maxsockets=1 --ignore-scripts --no-audit --no-fund >&2
-            cp -R /scratch/node/node_modules node_modules
-            export PATH="/work/node_modules/.bin:${PATH}"
-            export HUSKY=0
-            npm run test -- --runInBand
-            npm run build
-            npm run build:production
-            npm run size
-            mkdir -p /outputs/dist
-            cp -R dist/statezero.esm.js /outputs/dist/
-            mkdir -p /outputs/dist
-            cp -R dist/statezero.js /outputs/dist/
-            find -P /outputs -mindepth 1 -type d -exec chmod a+rwX {} +
-          '
-          stock_finish
-          mkdir -p dist
-          cp -R "${output_directory}/dist/statezero.esm.js" dist/
-          mkdir -p dist
-          cp -R "${output_directory}/dist/statezero.js" dist/
+      # Trusted publishing attests provenance automatically.
       - name: Publish to npm
-        run: npm publish --ignore-scripts
+        run: npm publish npm-package/*.tgz --ignore-scripts
