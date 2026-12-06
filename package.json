@@ -52,8 +52,6 @@
     "simple-deep-freeze": "^0.0.2"
   },
   "devDependencies": {
-    "@babel/core": "^8.0.1",
-    "@babel/preset-env": "^8.0.2",
     "@eslint/js": "^10.0.1",
     "@size-limit/preset-small-lib": "^14.0.0",
     "esbuild": "^0.28.0",
