@@ -82,6 +82,18 @@
   },
   "//": "WORKAROUND: https://github.com/advisories/GHSA-g3hv-75wg-m249. Remove when upstream dependency ranges require patched minimatch versions.",
   "overrides": {
+    "@jest/reporters": {
+      "glob": "14.0.9"
+    },
+    "jest-config": {
+      "glob": "14.0.9"
+    },
+    "jest-runtime": {
+      "glob": "14.0.9"
+    },
+    "test-exclude": {
+      "glob": "14.0.9"
+    },
     "minimatch@>=7.0.0 <11.0.1": "11.0.12",
     "markdownlint-cli2@0.24.2": {
       "markdownlint": "0.42.1",

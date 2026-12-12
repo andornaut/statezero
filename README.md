@@ -312,6 +312,15 @@ npm run test:watch
 The pre-commit hook runs `npx lint-staged --concurrent false` with local Prettier
 and ESLint. It automatically fixes staged files while preserving partial staging.
 
+### Test dependency override
+
+Jest's reporters, configuration, runtime, and coverage helper still resolve affected
+`glob` 13.x and 10.x versions. The four parent-scoped npm overrides select
+`glob` 14.0.9 for these development dependencies. [Glob security advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+
+CLEANUP (added 2026-12-11) Remove each override once its parent accepts a patched
+`glob` version and the refreshed lockfile resolves an unaffected version for that parent.
+
 ## Publishing
 
 ```bash
