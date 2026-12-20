@@ -92,7 +92,7 @@ jobs:
             exit 1
           fi
       - name: Set up Docker
-        uses: docker/setup-docker-action@v5.7.0
+        uses: docker/setup-docker-action@v5.8.0
         with:
           version: v29.10.2
 
@@ -159,7 +159,7 @@ jobs:
       # died in between; every asset name here is deterministic, so each upload
       # replaces its predecessor and nothing from the previous cut survives.
       - name: Publish release
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3.1.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
