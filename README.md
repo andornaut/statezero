@@ -20,7 +20,7 @@ Install from [npm](https://www.npmjs.com/package/statezero).
 npm install statezero --save
 ```
 
-Statezero supports ES modules, CommonJS on Node.js 24.22.2 or later, and a browser-global script.
+Statezero supports ES modules, CommonJS on Node.js 26.15.1 or later, and a browser-global script.
 
 ### Browser Global
 
